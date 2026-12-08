@@ -79,7 +79,7 @@ The browser never scores: the API returns a frozen DTO and the results page rend
 
 ### Portable AI
 
-An offline chatbot that runs from a USB stick with no internet.
+An offline chatbot that runs from an 8 GB USB stick with no internet.
 
 Some schools, labs and privacy-bound teams cannot send a prompt to a cloud at all.
 
@@ -97,7 +97,7 @@ Model choice comes from measured memory and CPU, so the same stick degrades sens
 
 ## Also Built
 
-VoiceShield (on-device mic gating), Universal Video Downloader (local yt-dlp front end), and Port Scanner GUI (concurrent TCP scan).
+VoiceShield (on-device mic gating), Universal Video Downloader (local yt-dlp front end), and [Port Scanner GUI](https://github.com/Goku-py/Port-Scanner-GUI) (concurrent TCP scan).
 
 <details>
 <summary>One sentence on each</summary>
@@ -138,4 +138,4 @@ RoastTube's remaining work is its launch sequence: Upstash, environment variable
 
 ## Contact
 
-I answer questions on [LinkedIn](https://linkedin.com/in/pratikbehera21) and post what I am building on [X](https://x.com/Goku7xis). The code is on [GitHub](https://github.com/Goku-py).
+Questions are best sent on [LinkedIn](https://linkedin.com/in/pratikbehera21); I post what I am building on [X](https://x.com/Goku7xis). The code is on [GitHub](https://github.com/Goku-py), the site is [pratikworks.vercel.app](https://pratikworks.vercel.app), and email is [propratik087@gmail.com](mailto:propratik087@gmail.com). I am based in Hyderabad, India.

@@ -75,6 +75,9 @@ American English throughout. No emoji, no exclamation marks, no banned words.
 | NEXTRIX registry | 286 entries across 20 categories | `NEXTRIX/README.md:19,21,87` |
 | NEXTRIX safety | Defender, Firewall, UAC, Secure Boot, TPM never disabled by presets | `NEXTRIX/README.md:32` |
 | tech-stack.ts tiers | Python, TS, JS, SQL, React, Next.js, Vite, Flask, pytest, Docker, SQLite, Vercel, Render, Git, GitHub = `production`; C, Three.js, Framer Motion, GSAP, shadcn/ui, Playwright, PostgreSQL, Prisma, SQLAlchemy, Postman, Figma = `exploring` | `tech-stack.ts:68-107` |
+| Portfolio site | https://pratikworks.vercel.app | Profile `README.md` on `origin/main` at `5b4c27b` (published by the owner) |
+| Email | propratik087@gmail.com | Profile `README.md` on `origin/main` at `5b4c27b` (published by the owner) |
+| Location | Hyderabad, India | Profile `README.md` on `origin/main` at `5b4c27b` (published by the owner) |
 
 Contradictions found are listed in section 11.4 and are not used in the copy.
 
@@ -239,8 +242,11 @@ Footnote (optional for layout): SQLAlchemy and Playwright appear in shipped proj
 - GitHub — https://github.com/Goku-py
 - LinkedIn — https://linkedin.com/in/pratikbehera21
 - X — https://x.com/Goku7xis
+- Portfolio — https://pratikworks.vercel.app
+- Email — propratik087@gmail.com
+- Location — Hyderabad, India
 
-**No email, phone number, portfolio domain or resume URL is verified.** All four are empty-string defaults in `personal.ts:12-16` and are populated only through unset environment variables. Do not add them to the README, and do not infer a domain from the Vercel deployment.
+Portfolio site, email and location are verified: the owner published all three in the profile README on `origin/main` at commit `5b4c27b`. Phone number and resume URL remain unverified — both are empty-string defaults in `personal.ts:12-16`, populated only through unset environment variables. Do not print them.
 
 ---
 
@@ -251,7 +257,7 @@ Footnote (optional for layout): SQLAlchemy and Playwright appear in shipped proj
 - **User counts, adoption, retention, revenue, stars, forks, contribution counts, GitHub streak** — no source; explicitly forbidden to estimate.
 - **"Client work"** — `tech-stack.ts:78` says Three.js was used in "client work" with no client, project or artifact behind it. Dropped the phrase, kept Three.js as exploration.
 - **Awards, certifications, publications, talks, open-source maintainership** — no evidence.
-- **Email, phone, location, resume, personal domain** — see section 10.
+- **Phone number and resume URL** — unverified, see section 10. Email, location and portfolio domain were published by the owner in the profile README at `5b4c27b` and are no longer omitted.
 - **ACE Engineering College affiliation as a personal credential** — the README assigns it to the VoiceShield project (`voice-shiled/README.md:6`), not to him; only the B.Tech claim from `personal.ts:11` survived.
 - **NEXTRIX "public GitHub repository"** — asserted in `NEXTRIX/README.md:83` but unverifiable offline. Left out of links.
 - **AI Code Mentor "5 language runtimes"** — contradicted, see 11.4.
