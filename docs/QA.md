@@ -591,3 +591,277 @@ and roughly 3px tall at the declared width, and in dark mode the body is the pag
 *described honestly* but it does not yet *show the tool*. Re-capture with output and a hint on screen;
 that is the one change that would move this page from correct to convincing. Not a publishing
 blocker.
+
+---
+
+## Re-audit - reduced README (58 lines, uncommitted)
+
+**Scope.** `README.md` as it stands in the working tree: 58 lines, 2,734 bytes, uncommitted (`git
+status` shows only ` M README.md` plus untracked `docs/CONTENT-SLIM.md` and `docs/LAYOUT-SLIM.md`).
+Baseline: `git show HEAD:README.md`, 141 lines, commit `e388126`. No repo file was edited and no
+asset was touched. The render harness, screenshots and a throwaway HTTP server live under
+`C:\Users\Pratik\AppData\Local\Temp\opencode\gokupy-qa`. I did not read the implementer's two
+design notes; this verdict comes from the file and the renders.
+
+**Method.** Converted the README to GitHub-flavoured HTML (headings, `---` as `<hr>`, standalone
+images as their own paragraph, external and `mailto:` links, alt text preserved) and wrapped it in
+a `.markdown-body` column: max-width 880px, 24px padding above 768px, 16px below - the same
+approximation used in the previous audit. Rendered in Playwright's Chromium 158
+(`Chrome/158.0.0.0`) at exactly 1280x900 and 375x812, light and dark, and captured full-page
+screenshots. The dark page uses `data-theme` and swaps the `<picture>` fallback to `hero-dark.png`,
+because a local file cannot make the `<source media="(prefers-color-scheme: dark)">` choose itself.
+
+### 1. Render (the main deliverable)
+
+| view | viewport | column | content | page height | h-overflow | screenshot |
+|---|---|---|---|---|---|---|
+| 1280 light | 1280x900 | 880 | 832 | 2609 | none | `shot-1280-light.png` (1265x2609) |
+| 1280 dark | 1280x900 | 880 | 832 | 2609 | none | `shot-1280-dark.png` (1265x2609) |
+| 375 light | 375x812 | 375 | 328 | 2372 | none | `shot-375-light.png` (360x2372) |
+| 375 dark | 375x812 | 375 | 328 | 2372 | none | `shot-375-dark.png` (360x2372) |
+
+Mobile content measures 328, not 343, because headless desktop Chromium reserves a 15px classic
+scrollbar (`innerWidth` 375, `documentElement.scrollWidth` 360). A real phone uses an overlay
+scrollbar, so the real column is 343 - the mobile wrap below is therefore one line pessimistic,
+never optimistic. Full-page captures are 1265/360 wide for the same reason.
+
+**Does it read as spacious and intentional, or thin and half-deleted?**
+Intentional. 2,609px of four image-led cards does not read as a file that lost half its text; it
+reads as a project index. The one thin moment is the top: hero, H1, two sentences, a link row,
+then straight into cards - there is no prose left anywhere except one sentence per project. It is
+a catalogue, not an editorial. That is a legitimate choice, not an accident, but "minimal" here
+means "less to read", not "more air".
+
+**Do the three screenshots crowd each other?**
+No. Measured rhythm inside a card is H3 -> image 16px, image -> sentence 16px, sentence -> links
+16px; between cards it is links -> next H3 24px. Cards do not run together because each is anchored
+by a 248-392px image. The weakness is that inside-card and between-card gaps differ by only 8px, so
+grouping is carried by image mass rather than whitespace.
+
+**The AI Code Mentor cover, now more exposed.**
+It is the worst asset on the page and the cut exposes it. Measured from the file: 97.5% of pixels
+are below luma 40, mean luma 20.6, and the centre pixel is `#0D1117` - byte-for-byte the GitHub
+dark page colour. In light mode it is a 560x248 near-black rectangle with a thin frame and a note
+about 3px tall; it reads as a capture that failed to load. In dark mode its body is the page, so
+only the frame and that 3px note survive - it looks like a hole between the heading and the
+sentence. With the old bullets and stack line gone there is nothing around it to explain it. It
+dominates in light and disappears in dark.
+
+**The Technologies paragraph at 880 and at 375.**
+352 characters, one paragraph. At 832px it is 4 lines / 96px; at 328px it is 8 lines / 192px. Not
+a wall - it wraps cleanly and reads as one compact block. On mobile it is the densest text on the
+page, but that is a low bar when everything else is one line.
+
+**The image-less Portable AI card.**
+Yes, it looks like a mistake. Three cards establish a strict image -> sentence -> links pattern,
+then the fourth is heading, sentence, link. It sits directly after the tallest screenshot (560x392),
+so the eye expects another image and gets a text stub. Nothing signals that the omission is
+deliberate. On mobile the effect is stronger: three big screenshots, then a small paragraph.
+
+**Vertical rhythm without `---`.**
+Enough, because the images do the separating. The one junction that suffers is SpecWise -> Portable
+AI, where a missing `---` and a missing image coincide: the only place the page reads under-spaced.
+
+### 2. Structure
+
+Outline, from the file:
+
+```
+# Pratik Behera
+## Featured Projects
+### AI Code Mentor
+### RoastTube
+### SpecWise
+### Portable AI
+## Technologies
+## Contact
+```
+
+| element | expected | actual |
+|---|---|---|
+| H1 | 1 | 1 (line 6) |
+| H2 | 3 | 3 (16, 50, 56) |
+| H3 | 4 | 4 (18, 26, 34, 42) |
+| H4+ | 0 | 0 |
+| `---` | 3 | 3 (14, 48, 54) |
+| images | 4 | 4 (hero 3, covers 20/28/36) |
+| empty alt | 1 | 1 (hero, line 3) |
+
+No heading level is skipped.
+
+### 3. Assets
+
+Every `src`/`srcset` resolves on disk (verified by opening each file, not by trusting the path).
+
+| source | natural | bytes | rendered at 832 | rendered at 328 |
+|---|---|---|---|---|
+| `assets/hero/hero-light.png` | 1600x520 | 13,931 | 800x260 | 328x107 |
+| `assets/hero/hero-dark.png` | 1600x520 | 14,468 | 800x260 | 328x107 |
+| `assets/projects/ai-code-mentor.png` | 1120x496 | 41,094 | 560x248 | 328x145 |
+| `assets/projects/roasttube.png` | 1120x708 | 158,693 | 560x354 | 328x207 |
+| `assets/projects/specwise.png` | 1120x784 | 218,596 | 560x392 | 328x230 |
+
+Declared widths are 800 (hero) and 560 (covers); everything fits inside 832 with no upscaling and
+no horizontal overflow at either width.
+
+**Alt text byte-identical to HEAD?** Yes, all four, by ordinal string comparison: hero `""` (both),
+AI Code Mentor 143 chars, RoastTube 111, SpecWise 148. No drift. The three covers' alts were
+verified against the pixels in the previous round, so they still describe the current images. (An
+earlier manual pass suggested a SpecWise drift; the byte comparison disproves it - the strings are
+identical.)
+
+### 4. Link audit
+
+| | URL | status |
+|---|---|---|
+| removed | `https://github.com/Goku-py/Port-Scanner-GUI` | expected - Project Scanner GUI was cut |
+| added | none | - |
+
+Everything else is the same URL set: portfolio site, LinkedIn, X, GitHub profile, three demo URLs,
+three source repos, `mailto:`. Only labels moved: the hero row is now Portfolio / LinkedIn / Email /
+X, GitHub moved to Contact, and "AI Code Mentor live demo" became "Live demo" under its heading.
+No new destination, no dead-looking new link.
+
+**Email.** Exactly `propratik087@gmail.com`, at all three occurrences: line 12 `mailto:`, line 58
+link text and line 58 `mailto:`. A regex scan of the whole file returns only that string - no
+`gmial`, `gmail.co` without the `m`, `pratik087@`, `propratik87@`, trailing dot or stray space. The
+header's visible text is the word "Email", which is a label, not a typo. The address is unchanged
+from HEAD and has no local file evidence (`personal.ts` defaults `email` to `""` and reads it from
+the environment), so it is verified as consistent with the previous version, not as independently
+correct.
+
+### 5. Claim audit - shorter must not become false
+
+| project | sentence | evidence | verdict |
+|---|---|---|---|
+| AI Code Mentor | coding practice for Python, Java, C and C++ that runs your code in a sandbox and hints instead of answering | `AI Mentor_\README.md` 15 ("Runs your code in Python, Java, C, or C++"), 28 ("Docker sandbox on a dedicated runner; host fallback is dev-only"), 11 ("hint ... does not hand you the answer") | accurate |
+| RoastTube | roasts your own YouTube library and cites the evidence under every claim | `yt_roast\README.md` 5-7 is near-verbatim: "your own YouTube library ... cites the evidence behind every claim. Nothing is invented; viewing history and time spent are never ..." | accurate; does not claim viewing history and does not overstate the API (read-only OAuth over liked/saved/subscribed). The cut did drop "using only what the API returns", the clause that pre-empted "how can it see my library?", so it is true but less defended. |
+| SpecWise | matches your workload, described in plain English, to a laptop through a ranking you can audit | `specwise\README.md` 3, 32-34 (quiz profile, frozen server DTO, no client re-ranking, per-result explanation); `Portfolio\...\projects.ts` ("plain-English quiz answers ... 7-stage weighted filter") | accurate; "plain English" means plain-language quiz answers, not free text, and the sentence does not claim free text |
+| Portable AI | an offline chatbot that runs from an 8 GB USB stick with no internet and picks its model from measured hardware | `projects.ts` ("any 8GB+ USB stick ... check-system picks the right model for the PC hardware ... zero internet"); HEAD README 82, 86, 92 | accurate; no live demo is implied - the card offers only "Source on GitHub" |
+
+**One claim outside the cards.** Line 10 still ends "... and on-device mic control". The only thing
+on the page that could support that - VoiceShield - was deleted, and `projects.ts` has no
+VoiceShield entry. This is a dangling capability claim.
+
+### 6. Lost content
+
+| removed | HEAD | acceptable? |
+|---|---|---|
+| Port Scanner GUI and its repo URL | 100, 109 | yes - explicitly expected; it is the only removed URL |
+| VoiceShield, its collaborator credit, and "no frame, sample or metric leaves the machine" | 100, 105 | **regression** - not because a side project was cut, but because line 10 still promises "on-device mic control". It also removes the page's only "built with a collaborator" attribution. |
+| Universal Video Downloader | 100, 107 | yes - one of three "also built" one-liners; consistent with a four-project page |
+| NEXTRIX status ("static checks pass; the generator still warns; one gate fails without admin; nothing applied to real hardware") | 125 | acceptable, with a note: the page now contains no work-in-progress caveat and every card reads as shipped. Nothing false is claimed (NEXTRIX is not mentioned), but the old page's distinguishing honesty is gone. |
+| RoastTube launch sequence (Upstash, env vars, domain, OAuth verification) | 127 | acceptable - there is a live demo and the page makes no launch claim |
+| About: boundary thesis, "refuses to claim", C/memory, Chrome extensions | 16-20 | acceptable for a minimal page; the B.Tech survives in line 8 and C survives in the Technologies "currently exploring" list |
+| How I Work (three principles) | 131-135 | acceptable - principles stated without evidence were the weakest section |
+| per-project problem, bullets, "Built with ...", rationale | 32-40, 50-58, 68-76, 84-92 | the main real loss: those "Built with ..." lines were the only technology-to-project mapping, and the bullets held the specific evidence (24-hour share links, six-region pricing, the `NEXT_PUBLIC_` test). A fair trade for a visual index, but the page now shows that projects exist, not why they are careful. |
+| Toolbox split into two paragraphs | 117-119 | no - both paragraphs merged into line 52 with every technology retained (352 chars); section renamed Technologies |
+
+Retained: hero `<picture>`, B.Tech, Hyderabad, portfolio site, email, X, LinkedIn, GitHub, all four
+one-line project descriptions, demo/source links, the full technology list, and the "currently
+exploring" caveat. The B.Tech is present in line 8; no claim of in-progress work survives except
+that education line and "currently exploring".
+
+### 7. Accessibility
+
+- PASS: one H1; H2s then H3s, no skipped level; all three content images have meaningful alt
+  (111-148 chars); the email link's visible text is the address; no meaning is carried only by an
+  image - every project has a sentence next to its capture.
+- Decorative hero `alt=""` is defensible for an abstract banner, but if the banner encodes a
+  figure, it needs a description.
+- Minor, inherited not introduced: three links named "Live demo" and three named "Source on
+  GitHub". In context each follows its heading (WCAG 2.4.4 allows context), but a screen reader's
+  link list shows six indistinguishable names and the old page had the same labels.
+
+### 8. Verdict
+
+**PARTIAL.** The four-section design passes: structure is exactly 1/3/4/3/4/1, all assets resolve,
+nothing overflows, all four renders hold together, every short description is still true against
+its project file, and the only URL change is the expected Port Scanner removal. It does not read as
+half-deleted; it reads as a deliberate project index.
+
+It is not a clean PASS because the reduction introduced one content defect and left two spots that
+look unfinished:
+
+1. line 10 promises "on-device mic control" and the project that supported it is gone;
+2. the AI Code Mentor cover is 97.5% below luma 40 and its body is exactly the dark page colour,
+   so the first thing a dark-mode visitor sees is a hole;
+3. the image-less Portable AI card reads as a missing screenshot.
+
+**Single worst thing:** the second sentence promises four "complete tools", and the fourth -
+on-device mic control - has nothing on the page behind it. A page that used to say it refuses to
+claim what it cannot show now overclaims in its own tagline.
+
+**Next action (owner: implementer).** One line fixes the worst defect: drop "and on-device mic
+control" from line 10, or restore a one-line VoiceShield entry with its collaborator credit and a
+repo link. Then give Portable AI a real capture or demote it to a one-line "Also built" note, and
+re-shoot the AI Code Mentor cover with output and a readable hint on screen. None of this is a
+publishing blocker; (1) is the only item I would treat as required before publishing.
+
+---
+
+## Follow-up - AI Code Mentor cover rebuilt on a paper plate
+
+**Status: FIXED WITH CAVEAT.**
+
+**Measured independently** (`System.Drawing`, no network, no installs, no edits):
+
+| property | value |
+|---|---|
+| dimensions | 1120x541 |
+| bytes | 38,482 |
+| sha1 | E77AEF329FB1 |
+| outer frame | `#C9C0AF`, 1px on all four edges |
+| mat | `#F1ECE2`, 39px on all four sides |
+| screenshot inside | 1040x461, background `#0D1117`, centred |
+| mat vs `#ffffff` | 1.18:1 |
+| mat vs `#0d1117` | 16.07:1 |
+| frame vs `#ffffff` | 1.80:1 |
+| frame vs `#0d1117` | 10.49:1 |
+| screenshot vs `#ffffff` | 18.92:1 |
+| screenshot vs `#0d1117` | 1.00:1 |
+
+**Does the first project still read as a missing image in dark mode?** No. Rendered at the declared
+`width="560"` (560x271) on `#0d1117`, the plate separates at 16.07:1 and the frame at 10.49:1; it
+reads as a mounted screenshot, not a hole. At 343x166 the mat is 12px and still visible (the 1px
+frame falls to 0.3px and effectively disappears). The plate looks deliberate rather than pasted:
+the margin is even on all sides, the capture is centred, and the warm paper echoes the hero.
+
+**Light mode, honestly.** On `#ffffff` the mat is 1.18:1 - below the 3:1 non-text threshold and
+inert; the frame at 1.80:1 is a hairline that mostly vanishes at 343px. It does not look wrong,
+because a dark app screenshot on white is normal and self-evident, but the plate provides no
+structure in light: it is ~20px of near-white dead space around a 520px dark block. It reads as a
+plain dark screenshot with a faint warm halo - acceptable, not deliberate.
+
+**Pixels: same content, not the same pixels.** The capture was resampled from 1120x496 to 1040x461
+(0.929x uniform, aspect held: 2.256 vs 2.258). A 20x20 block-mean comparison against the HEAD
+version resampled to the same size agrees within 1-4 RGB levels, and the note's brightest pixel is
+luma 86 in both (`#495863` -> `#50575C`), so framing and content are unchanged. Consequence: at 560
+the screenshot now renders 520x230, 7% smaller than before, so the note the alt cites is about
+2.6px tall (was 2.8px) at roughly 2.4:1 - still unreadable. The alt still describes the composition
+(three lines, an output panel awaiting a run, one mentor note) accurately; it describes a detail a
+sighted viewer cannot read.
+
+**Other covers unchanged.** `roasttube.png` 1120x708 / 158,693 B (sha1 59E2AB4E4DA2),
+`specwise.png` 1120x784 / 218,596 B (sha1 4E0CB8803171) - both match the previous audit, and
+`git status` shows only `ai-code-mentor.png` modified among the assets.
+
+**README is not untouched.** It is still 58 lines with 1 H1 / 3 H2 / 4 H3 / 3 rules / 4 images / 1
+empty alt, but it is 2,752 bytes (was 2,734) and line 10 was rewritten: "and on-device mic control"
+became "and YouTube roasts that cite their evidence". The +18-byte delta equals the +18-character
+sentence swap, which accounts for the whole change - no other line moved. That edit closes the
+dangling mic claim from the previous audit and makes the four-item tagline map 1:1 to the four
+cards. It is a fix, but it is a content change, not an asset-only change.
+
+**Page checks at 343px.** 343px content, no overflowing element, cover 343x166 inside the column,
+file loaded (`complete`, natural 1120x541), no broken path; desktop column 832, cover 560x271, no
+overflow.
+
+**Verdict: FIXED WITH CAVEAT.** The reported dark-mode defect is genuinely fixed - the first
+project no longer looks like it has no screenshot. Caveats: the plate does nothing on white; the
+capture lost 7% to the resize, so its smallest detail is slightly less legible; and README line 10
+changed even though the change set was described as asset-only.
+
+**Single remaining thing I would change about that one image:** re-capture it with the run output
+and the hint visible at a size that survives 560px. The mat makes an empty editor look intentional;
+it does not make it informative.

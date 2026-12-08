@@ -122,8 +122,14 @@ will actually use.
   (never remove UI that explains the product), no pad, no 16:10 normalization, no squash. A screenshot
   of a tall page is allowed to be tall; a set of covers that share a width but not a height is the
   honest set.
-- **No mat and no fill behind the screenshot.** A mat is a fixed hex, so it is wrong on one of the
-  two GitHub themes and it invents a background the product does not have.
+- **No mat and no fill behind a screenshot**, with one documented reversal. A mat is a fixed hex, so
+  it is wrong on one of the two GitHub themes and it invents a background the product does not have.
+  The exception is a capture whose own ground is indistinguishable from GitHub's canvas: the AI Code
+  Mentor app is dark-only (`#0D1117` interior, 98.9% of pixels below luma 40), no light-theme capture
+  exists in the repo or on the deployed site, and without help it reads as a missing image in dark
+  mode. That one cover is mounted on warm paper `#F1ECE2` with a 40px margin, so it reads as a
+  screenshot on a page rather than a hole. The user asked for this reversal explicitly; it applies to
+  that cover only, and it is why the mat is not a general licence to add backgrounds.
 - One exception, and only when it earns its pixel: a **1px hairline** on the image's own outer edge.
   It defines the edge; it does not claim a background. The test is whether it separates the image
   from the page, not whether it matches the theme — `#C9C0AF` measures 1.8:1 against `#ffffff`
@@ -165,7 +171,7 @@ will actually use.
 | `assets/hero/hero-light.png` | Hero plate, light theme | 1600×520 | PNG |
 | `assets/hero/hero-dark.png` | Hero plate, dark theme, identical geometry, inverted values | 1600×520 | PNG |
 | `assets/hero/render-hero.ps1` | Renders both plates deterministically | — | PowerShell |
-| `assets/projects/ai-code-mentor.png` | Cover, AI Code Mentor (cropped from the capture) | 1120×496 | PNG |
+| `assets/projects/ai-code-mentor.png` | Cover, AI Code Mentor (cropped, mounted on paper) | 1120×541 | PNG |
 | `assets/projects/roasttube.png` | Cover, RoastTube (scrollbar cropped) | 1120×708 | PNG |
 | `assets/projects/specwise.png` | Cover, SpecWise (scrollbar cropped) | 1120×784 | PNG |
 | `assets/projects/normalize-covers.ps1` | Builds the three covers from their sources | — | PowerShell |
@@ -199,21 +205,23 @@ here is under 400KB; the largest is 207KB.
   1600×520 canvas, no pseudo-text artifacts, and byte-identical regeneration. What it costs is
   surface: the plate has no brushwork, grain or photographic depth. If a funded image model becomes
   available, re-run the brief in §5 through it — the geometry described there is the target.
-- **Portable AI has no cover on purpose.** Its only available asset is a promotional 3D render of the
-  USB stick with a glow, a lens flare and a terminal command baked into the pixels. That is exactly
-  what §7 forbids, and it would sit on a profile whose argument is "these are real tools", so the
-  file was deleted rather than shipped, airbrushed or replaced. The project is carried as a
-  text-only entry until someone captures the real launcher. Do not add a substitute image.
-- **`ai-code-mentor.png` is a pre-run state and that is a capture limitation, not a design choice.**
-  The capture was taken before anything was executed: the editor holds three lines of Python, the
-  output panel still says output appears after a run, and the mentor panel carries one faint note
-  ("your code executed cleanly…") that is barely legible at 560px. Most of the frame is therefore
-  empty canvas — about 18.5% interface, with the empty editor band 45% of it. No rectangle fixes
-  this: the code and the panels sit ~400px apart, so cropping out the void means cropping out one of
-  them, and compositing two non-adjacent regions would be fabrication. A better capture would show
-  the product actually working — a deliberate runtime error in the editor with its traceback in the
-  output panel and a mentor hint pointing at the failing line without giving the answer. Until then
-  this cover undersells the project and should be the first one replaced.
+- **Portable AI has no cover on purpose.** Its only asset is a promotional 3D render: perspective
+  grid floor, volumetric bloom under the stick, an "OFFLINE" pill and a terminal line
+  (`$ run-ai.bat → http://127.0.0.1:8080`) baked in. The bloom is the stick's key light, so it cannot
+  be cropped away without cropping the product, and cropping the pill and the command line leaves a
+  floating object on a grid — a stock-looking render beside three real UI screenshots. That is what
+  §7 forbids and what the profile's "these are real tools" argument cannot carry, so the project is
+  text-only until someone captures the real launcher. Do not add a substitute image.
+- **`ai-code-mentor.png` is a pre-run state and is mounted on paper as a result.** The capture was
+  taken before anything was executed: the editor holds three lines of Python, the output panel still
+  says output appears after a run, and the mentor panel carries one faint note ("your code executed
+  cleanly…") that is barely legible at 560px. Two captures exist — the 1919×995 PNG and a different
+  1600×830 WebP with a "Sign in" control and two lines of code — and both are dark; the deployed site
+  serves byte-identical files, so no light-theme capture exists anywhere. Since a dark plate on a
+  dark page reads as a missing image, this cover alone is matted on `#F1ECE2` (§6) and exported at
+  1120×541. A better capture would show the product working: a deliberate runtime error in the
+  editor, its traceback in the output panel, and a mentor hint pointing at the failing line without
+  giving the answer. Until then this cover undersells the project and should be the first replaced.
 - **`roasttube.png` and `specwise.png` had the browser scrollbar baked into the right edge.** The
   captures included a 15px track with an arrow and thumb (RoastTube) and a 12px custom bar
   (SpecWise). Both were cropped off with the page margin only — no interface was lost — so the

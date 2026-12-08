@@ -13,12 +13,17 @@
   RULES
     - 1120px wide is the ceiling, because the README declares width="560" (2x).
     - Never upscale past the source's native pixels: target width is min(1120, crop width).
-    - Never pad, never mat, never fill behind a screenshot, never distort. Height falls
-      where the source's aspect puts it.
+    - Never distort. Height falls where the source's aspect puts it.
+    - No mat, no fill behind a screenshot — except one documented reversal: the AI Code
+      Mentor capture is a dark-only app (interior #0D1117, 98.9% of pixels below luma 40)
+      and there is no light-theme capture in the repo or on the deployed site, so in dark
+      mode it would read as a hole rather than a picture. That one capture is mounted on
+      warm paper #F1ECE2 with a 40px margin, so the cover reads as a screenshot on a page.
+      See docs/DESIGN.md §6 and §9 for the reversal and its reason.
     - One 1px hairline on the outer edge, in the `rule` token that actually separates the
       image from both #ffffff and #0d1117. All three captures today are near-white pages
       or a near-black app, so all three take the light token #C9C0AF: it measures about
-      1.8:1 against a white page, which is a visible keyline, and about 10.6:1 against
+      1.8:1 against a white page, which is a visible keyline, and about 10.5:1 against
       #0d1117, which is what stops the dark capture dissolving into a dark profile. The
       dark token #38342C is kept below for a future capture whose interior is mid-tone;
       no current job uses it, because on a near-black app it is invisible in dark mode.
@@ -51,13 +56,17 @@ Add-Type -AssemblyName System.Drawing
 
 $MaxW  = 1120
 $Rule  = @{ light = '#C9C0AF'; dark = '#38342C' }
+$Paper = '#F1ECE2'
 $OutDir = 'D:\College\Me\Projects\Goku-py\assets\projects'
 
 # x, y, w, h in source pixels. $null = whole image.
+# mat = mount the screenshot on warm paper (only for captures whose own ground is too
+# close to GitHub's dark canvas). pad is in final-canvas pixels.
 $Jobs = @(
   @{ src = 'D:\College\Me\Projects\Portfolio\public\images\projects\ai-code-mentor.png'
      out = 'ai-code-mentor.png'; rule = 'light'
-     crop = @{ x = 0; y = 0; w = 1919; h = 850 } }
+     crop = @{ x = 0; y = 0; w = 1919; h = 850 }
+     mat = $true; pad = 40 }
   @{ src = 'D:\College\Me\Projects\yt_roast\docs\landing.png'
      out = 'roasttube.png'; rule = 'light'
      crop = @{ x = 0; y = 0; w = 1265; h = 800 } }
@@ -78,15 +87,27 @@ foreach ($j in $Jobs) {
     $rect = New-Object System.Drawing.Rectangle(0, 0, $src.Width, $src.Height)
   }
 
-  $outW = [Math]::Min($MaxW, $rect.Width)
-  $outH = [int][Math]::Round($rect.Height * ($outW / $rect.Width))
+  if ($j.mat) {
+    $pad  = $j.pad
+    $outW = $MaxW
+    $imgW = $outW - (2 * $pad)
+    $imgH = [int][Math]::Round($rect.Height * ($imgW / $rect.Width))
+    $outH = $imgH + (2 * $pad)
+  } else {
+    $pad  = 0
+    $outW = [Math]::Min($MaxW, $rect.Width)
+    $imgW = $outW
+    $imgH = [int][Math]::Round($rect.Height * ($outW / $rect.Width))
+    $outH = $imgH
+  }
 
   $bmp = New-Object System.Drawing.Bitmap($outW, $outH, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.Clear([System.Drawing.ColorTranslator]::FromHtml($Paper))
   $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $g.PixelOffsetMode   = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
   $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
-  $g.DrawImage($src, (New-Object System.Drawing.Rectangle(0, 0, $outW, $outH)), $rect, [System.Drawing.GraphicsUnit]::Pixel)
+  $g.DrawImage($src, (New-Object System.Drawing.Rectangle($pad, $pad, $imgW, $imgH)), $rect, [System.Drawing.GraphicsUnit]::Pixel)
   $g.Dispose()
   $src.Dispose()
 
